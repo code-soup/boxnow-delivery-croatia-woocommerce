@@ -20,7 +20,6 @@ Thumbs.db
 .settings
 .tmproj
 .vscode
-.cursor
 *.esproj
 ._*
 .Spotlight-V100
@@ -52,7 +51,8 @@ _test-src
 dist
 _local
 _remote
-.cursor
+.cursor/*
+!.cursor/AGENTS.md
 backups
 
 # Logs
