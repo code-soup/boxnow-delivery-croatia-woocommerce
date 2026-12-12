@@ -69,7 +69,7 @@ export class LockerStorage {
 	 * @param {Object} data - Locker data object
 	 * @returns {Promise<Object>} API response
 	 */
-	async saveToSession(data) {
+	async saveToSession(_data) {
 		// Session saving is no longer needed since we use POST data directly
 		// Hidden form fields are populated by details-renderer.js
 		return { success: true };
