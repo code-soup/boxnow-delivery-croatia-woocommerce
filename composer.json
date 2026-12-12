@@ -22,7 +22,6 @@
 	],
 	"autoload": {
 		"files": [
-			"tests/composer-abspath.php",
 			"includes/autoloader.php"
 		]
 	},

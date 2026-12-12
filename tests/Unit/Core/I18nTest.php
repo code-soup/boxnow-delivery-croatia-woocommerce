@@ -4,26 +4,28 @@ declare(strict_types=1);
 
 namespace CodeSoup\BoxNow\Tests\Unit\Core;
 
-use Brain\Monkey\Functions;
 use CodeSoup\BoxNow\Core\I18n;
-use CodeSoup\BoxNow\Tests\Support\PluginTestReset;
-use CodeSoup\BoxNow\Tests\TestCase;
 
 use function CodeSoup\BoxNow\plugin;
 
-class I18nTest extends TestCase {
+use CodeSoup\BoxNow\Tests\Support\PluginTestReset;
+use CodeSoup\BoxNow\Tests\TestCase;
 
-	protected function tearDown(): void {
-		PluginTestReset::reset();
-		parent::tearDown();
-	}
+class I18nTest extends TestCase
+{
+    protected function tearDown(): void
+    {
+        PluginTestReset::reset();
+        parent::tearDown();
+    }
 
-	public function test_registers_init_hook_and_loads_textdomain(): void {
-		$i18n = new I18n();
+    public function test_registers_init_hook_and_loads_textdomain(): void
+    {
+        $i18n = new I18n();
 
-		plugin();
-		$i18n->load_plugin_textdomain();
-		$this->addToAssertionCount( 1 );
-	}
+        plugin();
+        $i18n->load_plugin_textdomain();
+        $this->addToAssertionCount(1);
+    }
 
 }

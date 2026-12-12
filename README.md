@@ -231,6 +231,17 @@ Plugin uses WooCommerce logging system. Logs written to WooCommerce log file.
 
 View logs: WooCommerce → Status → Logs → Select `codesoup-boxnow-*`
 
+## Development & tests
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the full checklist. Quick reference:
+
+```bash
+composer install && composer test && composer phpstan && composer cs-check
+npm ci && npm run test:js
+```
+
+PHPUnit targets plugin PHP under `includes/` (admin view templates are excluded from coverage). JavaScript unit tests use Vitest against `src/scripts/`.
+
 ## Support
 
 Report issues at: https://github.com/code-soup/woo-box-now-delivery-croatia/issues

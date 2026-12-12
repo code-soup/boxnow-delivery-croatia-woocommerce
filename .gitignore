@@ -119,6 +119,11 @@ typings/
 # PHP CodeSniffer cache
 .phpcs.cache
 
+# PHPUnit / tooling artifacts
+build/
+.phpunit.cache
+.php-cs-fixer.cache
+
 # Distribution archives
 *.zip
 *.tgz

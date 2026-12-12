@@ -8,111 +8,120 @@ use Brain\Monkey\Functions;
 use CodeSoup\BoxNow\Constants\Option_Keys;
 use CodeSoup\BoxNow\Core\Hooker;
 use CodeSoup\BoxNow\Helpers\Locker_Data_Manager;
+
+use function CodeSoup\BoxNow\plugin;
+
 use CodeSoup\BoxNow\Services\Checkout\Checkout_Handler;
 use CodeSoup\BoxNow\Tests\Support\JsonExitException;
 use CodeSoup\BoxNow\Tests\Support\PluginTestReset;
 use CodeSoup\BoxNow\Tests\TestCase;
 use WC_Order;
 
-use function CodeSoup\BoxNow\plugin;
+class Checkout_HandlerTest extends TestCase
+{
+    private Checkout_Handler $handler;
 
-class Checkout_HandlerTest extends TestCase {
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Functions\when('get_option')->justReturn('');
+        $this->bootPluginWithServices();
+        $this->handler = new Checkout_Handler(new Hooker());
+    }
 
-	private Checkout_Handler $handler;
+    protected function tearDown(): void
+    {
+        unset($GLOBALS['boxnow_test_order']);
+        PluginTestReset::reset();
+        parent::tearDown();
+    }
 
-	protected function setUp(): void {
-		parent::setUp();
-		Functions\when( 'get_option' )->justReturn( '' );
-		$this->bootPluginWithServices();
-		$this->handler = new Checkout_Handler( new Hooker() );
-	}
+    public function test_add_hidden_fields_adds_locker_inputs(): void
+    {
+        $fields = $this->handler->add_hidden_fields([ 'order' => [] ]);
 
-	protected function tearDown(): void {
-		unset( $GLOBALS['boxnow_test_order'] );
-		PluginTestReset::reset();
-		parent::tearDown();
-	}
+        $this->assertArrayHasKey('boxnow_locker_id', $fields['order']);
+        $this->assertSame('hidden', $fields['order']['boxnow_locker_id']['type']);
+    }
 
-	public function test_add_hidden_fields_adds_locker_inputs(): void {
-		$fields = $this->handler->add_hidden_fields( array( 'order' => array() ) );
+    public function test_ajax_save_locker_returns_json_success(): void
+    {
+        $_POST = [
+            'locker_data' => wp_json_encode(
+                [
+                    'locker_id' => 'L-100',
+                    'name' => 'Locker',
+                ],
+            ),
+            'nonce' => 'test',
+        ];
 
-		$this->assertArrayHasKey( 'boxnow_locker_id', $fields['order'] );
-		$this->assertSame( 'hidden', $fields['order']['boxnow_locker_id']['type'] );
-	}
+        try {
+            $this->handler->ajax_save_locker();
+            $this->fail('Expected JsonExitException');
+        } catch (JsonExitException $e) {
+            $this->assertSame('success', $e->status);
+            $this->assertSame('L-100', $e->data['locker_id']);
+        }
+    }
 
-	public function test_ajax_save_locker_returns_json_success(): void {
-		$_POST = array(
-			'locker_data' => wp_json_encode(
-				array(
-					'locker_id' => 'L-100',
-					'name'      => 'Locker',
-				)
-			),
-			'nonce'       => 'test',
-		);
+    public function test_save_locker_data_from_post_for_boxnow_order(): void
+    {
+        $order = new WC_Order();
+        $order->set_shipping_method_id(\CodeSoup\BoxNow\Constants\Shipping_Method_Ids::CURRENT);
 
-		try {
-			$this->handler->ajax_save_locker();
-			$this->fail( 'Expected JsonExitException' );
-		} catch ( JsonExitException $e ) {
-			$this->assertSame( 'success', $e->status );
-			$this->assertSame( 'L-100', $e->data['locker_id'] );
-		}
-	}
+        $GLOBALS['boxnow_test_order'] = $order;
 
-	public function test_save_locker_data_from_post_for_boxnow_order(): void {
-		$order = new WC_Order();
-		$order->set_shipping_method_id( \CodeSoup\BoxNow\Constants\Shipping_Method_Ids::CURRENT );
+        $_POST = [
+            'boxnow_locker_id' => 'L55',
+            'boxnow_locker_name' => 'Center',
+            'shipping_city' => 'Zagreb',
+        ];
 
-		$GLOBALS['boxnow_test_order'] = $order;
+        $this->handler->save_locker_data(99);
+        $this->assertSame('L55', $order->get_meta('_codesoup_boxnow_locker_id', true));
+    }
 
-		$_POST = array(
-			'boxnow_locker_id'   => 'L55',
-			'boxnow_locker_name' => 'Center',
-			'shipping_city'      => 'Zagreb',
-		);
+    public function test_ajax_clear_locker_returns_success(): void
+    {
+        Locker_Data_Manager::save_to_session([ 'locker_id' => 'X' ]);
 
-		$this->handler->save_locker_data( 99 );
-		$this->assertSame( 'L55', $order->get_meta( '_codesoup_boxnow_locker_id', true ) );
-	}
+        try {
+            $this->handler->ajax_clear_locker();
+            $this->fail('Expected JsonExitException');
+        } catch (JsonExitException $e) {
+            $this->assertSame('success', $e->status);
+        }
+    }
 
-	public function test_ajax_clear_locker_returns_success(): void {
-		Locker_Data_Manager::save_to_session( array( 'locker_id' => 'X' ) );
+    public function test_render_locker_button_outputs_when_position_is_after_shipping(): void
+    {
+        Functions\when('get_option')->alias(
+            function (string $key, $default = '') {
+                if (Option_Keys::BUTTON_POSITION === $key) {
+                    return 'after_shipping';
+                }
+                if (Option_Keys::BUTTON_TEXT === $key) {
+                    return 'Pick locker';
+                }
+                if (Option_Keys::BUTTON_COLOR === $key) {
+                    return '#654321';
+                }
 
-		try {
-			$this->handler->ajax_clear_locker();
-			$this->fail( 'Expected JsonExitException' );
-		} catch ( JsonExitException $e ) {
-			$this->assertSame( 'success', $e->status );
-		}
-	}
+                return $default;
+            },
+        );
 
-	public function test_render_locker_button_outputs_when_position_is_after_shipping(): void {
-		Functions\when( 'get_option' )->alias(
-			function ( string $key, $default = '' ) {
-				if ( Option_Keys::BUTTON_POSITION === $key ) {
-					return 'after_shipping';
-				}
-				if ( Option_Keys::BUTTON_TEXT === $key ) {
-					return 'Pick locker';
-				}
-				if ( Option_Keys::BUTTON_COLOR === $key ) {
-					return '#654321';
-				}
+        ob_start();
+        $this->handler->render_locker_button();
+        $html = (string) ob_get_clean();
 
-				return $default;
-			}
-		);
+        $this->assertStringContainsString('box-now-delivery-button', $html);
+        $this->assertStringContainsString('Pick locker', $html);
+    }
 
-		ob_start();
-		$this->handler->render_locker_button();
-		$html = (string) ob_get_clean();
-
-		$this->assertStringContainsString( 'box-now-delivery-button', $html );
-		$this->assertStringContainsString( 'Pick locker', $html );
-	}
-
-	private function bootPluginWithServices(): void {
-		plugin();
-	}
+    private function bootPluginWithServices(): void
+    {
+        plugin();
+    }
 }

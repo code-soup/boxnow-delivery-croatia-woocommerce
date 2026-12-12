@@ -2,17 +2,24 @@
 
 declare(strict_types=1);
 
-if ( ! defined( 'ABSPATH' ) ) {
-	define( 'ABSPATH', __DIR__ . '/../' );
+$root = dirname(__DIR__);
+
+if (! defined('ABSPATH')) {
+    define('ABSPATH', $root . '/tests/wp-stubs/');
 }
 
-if ( ! defined( 'WP_DEBUG' ) ) {
-	define( 'WP_DEBUG', false );
+if (! defined('WP_DEBUG')) {
+    define('WP_DEBUG', false);
 }
 
-require_once __DIR__ . '/../vendor/autoload.php';
-require_once __DIR__ . '/stubs/wordpress-functions.php';
+if (! defined('WEEK_IN_SECONDS')) {
+    define('WEEK_IN_SECONDS', 604800);
+}
 
-$plugin_root = dirname( __DIR__ );
-require_once $plugin_root . '/includes/autoloader.php';
-\CodeSoup\BoxNow\Autoloader::register( $plugin_root );
+require_once $root . '/vendor/php-stubs/wordpress-stubs/wordpress-stubs.php';
+require_once $root . '/vendor/php-stubs/woocommerce-stubs/woocommerce-stubs.php';
+require_once $root . '/vendor/autoload.php';
+require_once $root . '/includes/autoloader.php';
+require_once __DIR__ . '/phpstan-plugin-stub.php';
+
+CodeSoup\BoxNow\Autoloader::register($root);

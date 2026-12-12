@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Checkout Service Provider
  *
@@ -13,22 +14,24 @@ use CodeSoup\BoxNow\Services\Checkout\Checkout_Handler;
 /**
  * The checkout service provider.
  */
-class CheckoutServiceProvider extends AbstractServiceProvider {
+class CheckoutServiceProvider extends AbstractServiceProvider
+{
+    /**
+     * Register the service provider.
+     */
+    public function register(): void
+    {
+        $this->singleton('checkout_handler', Checkout_Handler::class);
+    }
 
-	/**
-	 * Register the service provider.
-	 */
-	public function register(): void {
-		$this->singleton( 'checkout_handler', Checkout_Handler::class );
-	}
+    /**
+     * Boot the service provider.
+     */
+    public function boot(): void
+    {
+        parent::boot();
 
-	/**
-	 * Boot the service provider.
-	 */
-	public function boot(): void {
-		parent::boot();
-
-		// Initialize checkout handler
-		$this->container->get( 'checkout_handler' )->init();
-	}
+        // Initialize checkout handler
+        $this->container->get('checkout_handler')->init();
+    }
 }
