@@ -1,208 +1,206 @@
 <?php
-
 /**
  * Custom autoloader for WordPress-style filenames.
  *
  * @package CodeSoup\BoxNow
  */
 
+declare( strict_types=1 );
+
 namespace CodeSoup\BoxNow;
 
 // If this file is called directly, abort.
-defined('ABSPATH') || die;
+defined( 'ABSPATH' ) || die;
 
 /**
  * Autoloader class.
  */
-class Autoloader
-{
-    /**
-     * Namespace to directory mappings.
-     *
-     * @var array
-     */
-    private static $namespace_map = [
-        'CodeSoup\BoxNow\\Core\\' => 'includes/core/',
-        'CodeSoup\BoxNow\\Admin\\' => 'includes/admin/',
-        'CodeSoup\BoxNow\\Frontend\\' => 'includes/frontend/',
-        'CodeSoup\BoxNow\\Providers\\' => 'includes/providers/',
-        'CodeSoup\BoxNow\\Abstracts\\' => 'includes/abstracts/',
-        'CodeSoup\BoxNow\\Interfaces\\' => 'includes/interfaces/',
-        'CodeSoup\BoxNow\\Traits\\' => 'includes/traits/',
-        'CodeSoup\BoxNow\\Helpers\\' => 'includes/helpers/',
-        'CodeSoup\BoxNow\\Constants\\' => 'includes/constants/',
-        'CodeSoup\BoxNow\\Exceptions\\' => 'includes/exceptions/',
-        'CodeSoup\BoxNow\\Services\\Shipping\\' => 'includes/services/shipping/',
-        'CodeSoup\BoxNow\\Services\\API\\' => 'includes/services/api/',
-        'CodeSoup\BoxNow\\Services\\Checkout\\' => 'includes/services/checkout/',
-        'CodeSoup\BoxNow\\Services\\Orders\\' => 'includes/services/orders/',
-        'CodeSoup\BoxNow\\Services\\Email\\' => 'includes/services/email/',
-        'CodeSoup\BoxNow\\Services\\Ajax\\' => 'includes/services/ajax/',
-        'CodeSoup\BoxNow\\Services\\Shortcodes\\' => 'includes/services/shortcodes/',
-        'CodeSoup\BoxNow\\Services\\' => 'includes/services/',
-        'CodeSoup\BoxNow\\Integrations\\WooCommerce\\' => 'includes/integrations/woocommerce/',
-    ];
+class Autoloader {
 
-    /**
-     * Base directory.
-     *
-     * @var string
-     */
-    private static $base_dir = '';
+	/**
+	 * Base directory.
+	 *
+	 * @var string
+	 */
+	private static $base_dir = '';
 
-    /**
-     * Register the autoloader.
-     *
-     * @param string $base_dir Base directory path.
-     * @return void
-     */
-    public static function register($base_dir)
-    {
-        self::$base_dir = rtrim($base_dir, '/\\') . DIRECTORY_SEPARATOR;
-        spl_autoload_register([ __CLASS__, 'autoload' ]);
-    }
+	/**
+	 * Root namespace (detected from this class).
+	 *
+	 * @var string
+	 */
+	private static $root_namespace = '';
 
-    /**
-     * Autoload classes.
-     *
-     * @param string $class Full class name with namespace.
-     * @return void
-     */
-    public static function autoload($class)
-    {
-        // Check if class belongs to CodeSoup\BoxNow namespace.
-        if (! str_starts_with($class, 'CodeSoup\BoxNow\\')) {
-            return;
-        }
+	/**
+	 * Namespace to directory mappings (relative to root namespace).
+	 *
+	 * When you add a new top-level area (e.g. Services, Integrations), append a
+	 * segment here and mirror the folder under includes/. See docs in wordpress-plugin-boilerplate.
+	 *
+	 * @var array
+	 */
+	private static $namespace_map = array(
+		'Core\\'                         => 'includes/core/',
+		'Admin\\'                        => 'includes/admin/',
+		'Frontend\\'                     => 'includes/frontend/',
+		'Providers\\'                    => 'includes/providers/',
+		'Abstracts\\'                    => 'includes/abstracts/',
+		'Interfaces\\'                   => 'includes/interfaces/',
+		'Traits\\'                       => 'includes/traits/',
+		'Helpers\\'                      => 'includes/helpers/',
+		'Constants\\'                    => 'includes/constants/',
+		'Exceptions\\'                   => 'includes/exceptions/',
+		'Services\\Shipping\\'           => 'includes/services/shipping/',
+		'Services\\API\\'                 => 'includes/services/api/',
+		'Services\\Checkout\\'            => 'includes/services/checkout/',
+		'Services\\Orders\\'             => 'includes/services/orders/',
+		'Services\\Email\\'              => 'includes/services/email/',
+		'Services\\Ajax\\'               => 'includes/services/ajax/',
+		'Services\\Shortcodes\\'         => 'includes/services/shortcodes/',
+		'Services\\'                     => 'includes/services/',
+		'Integrations\\WooCommerce\\'    => 'includes/integrations/woocommerce/',
+	);
 
-        $file = self::get_file_path($class);
+	/**
+	 * Register the autoloader.
+	 *
+	 * @param string $base_dir Base directory path.
+	 * @return void
+	 */
+	public static function register( $base_dir ) {
+		self::$root_namespace = __NAMESPACE__ . '\\';
+		self::$base_dir       = rtrim( $base_dir, '/\\' ) . DIRECTORY_SEPARATOR;
+		spl_autoload_register( array( __CLASS__, 'autoload' ) );
+	}
 
-        if ($file && file_exists($file)) {
-            require_once $file;
-        }
-    }
+	/**
+	 * Autoload classes.
+	 *
+	 * @param string $class Full class name with namespace.
+	 * @return void
+	 */
+	public static function autoload( $class ) {
+		if ( ! str_starts_with( $class, self::$root_namespace ) ) {
+			return;
+		}
 
-    /**
-     * Convert class name to WordPress-style filename.
-     *
-     * @param string $class Full class name with namespace.
-     * @return string|false File path or false if not found.
-     */
-    private static function get_file_path($class)
-    {
-        $directory = self::get_directory($class);
+		$file = self::get_file_path( $class );
 
-        if (! $directory) {
-            return false;
-        }
+		if ( $file && file_exists( $file ) ) {
+			require_once $file;
+		}
+	}
 
-        $class_name = self::get_class_name($class);
-        $filename = self::convert_to_filename($class_name, $class);
+	/**
+	 * Convert class name to WordPress-style filename.
+	 *
+	 * @param string $class Full class name with namespace.
+	 * @return string|false File path or false if not found.
+	 */
+	private static function get_file_path( $class ) {
+		$directory = self::get_directory( $class );
 
-        return self::$base_dir . $directory . $filename;
-    }
+		if ( ! $directory ) {
+			return false;
+		}
 
-    /**
-     * Get directory for class based on namespace.
-     *
-     * @param string $class Full class name with namespace.
-     * @return string|false Directory path or false if not found.
-     */
-    private static function get_directory($class)
-    {
-        foreach (self::$namespace_map as $namespace => $directory) {
-            if (str_starts_with($class, $namespace)) {
-                return $directory;
-            }
-        }
+		$class_name = self::get_class_name( $class );
+		$filename   = self::convert_to_filename( $class_name, $class );
 
-        return false;
-    }
+		return self::$base_dir . $directory . $filename;
+	}
 
-    /**
-     * Get class name without namespace.
-     *
-     * @param string $class Full class name with namespace.
-     * @return string Class name without namespace.
-     */
-    private static function get_class_name($class)
-    {
-        $parts = explode('\\', $class);
-        return end($parts);
-    }
+	/**
+	 * Get directory for class based on namespace.
+	 *
+	 * @param string $class Full class name with namespace.
+	 * @return string|false Directory path or false if not found.
+	 */
+	private static function get_directory( $class ) {
+		foreach ( self::$namespace_map as $namespace => $directory ) {
+			$full_namespace = self::$root_namespace . $namespace;
+			if ( str_starts_with( $class, $full_namespace ) ) {
+				return $directory;
+			}
+		}
 
-    /**
-     * Convert class name to WordPress-style filename.
-     *
-     * @param string $class_name Class name without namespace.
-     * @param string $full_class Full class name with namespace.
-     * @return string Filename.
-     */
-    private static function convert_to_filename($class_name, $full_class)
-    {
-        $prefix = self::get_file_prefix($full_class);
+		return false;
+	}
 
-        // Convert CamelCase to kebab-case.
-        $filename = self::camel_to_kebab($class_name);
+	/**
+	 * Get class name without namespace.
+	 *
+	 * @param string $class Full class name with namespace.
+	 * @return string Class name without namespace.
+	 */
+	private static function get_class_name( $class ) {
+		$parts = explode( '\\', $class );
+		return end( $parts );
+	}
 
-        // Remove suffix from filename if present.
-        $filename = self::remove_suffix($filename);
+	/**
+	 * Convert class name to WordPress-style filename.
+	 *
+	 * @param string $class_name Class name without namespace.
+	 * @param string $full_class Full class name with namespace.
+	 * @return string Filename.
+	 */
+	private static function convert_to_filename( $class_name, $full_class ) {
+		$prefix = self::get_file_prefix( $class_name, $full_class );
 
-        return $prefix . $filename . '.php';
-    }
+		$filename = self::camel_to_kebab( $class_name );
+		$filename = self::remove_suffix( $filename );
 
-    /**
-     * Get file prefix based on class type.
-     *
-     * @param string $full_class Full class name with namespace.
-     * @return string File prefix (class-, trait-, interface-).
-     */
-    private static function get_file_prefix($full_class)
-    {
-        if (str_contains($full_class, '\\Traits\\') || str_ends_with($full_class, '_Trait')) {
-            return 'trait-';
-        }
+		return $prefix . $filename . '.php';
+	}
 
-        if (str_contains($full_class, '\\Interfaces\\') || str_ends_with($full_class, 'Interface')) {
-            return 'interface-';
-        }
+	/**
+	 * Get file prefix based on class type.
+	 *
+	 * @param string $class_name Class name without namespace.
+	 * @param string $full_class Full class name with namespace.
+	 * @return string File prefix (class-, trait-, interface-).
+	 */
+	private static function get_file_prefix( $class_name, $full_class ) {
+		if ( str_starts_with( $full_class, self::$root_namespace . 'Traits\\' ) ) {
+			return 'trait-';
+		}
 
-        return 'class-';
-    }
+		if ( str_starts_with( $full_class, self::$root_namespace . 'Interfaces\\' ) ) {
+			return 'interface-';
+		}
 
-    /**
-     * Convert CamelCase to kebab-case.
-     *
-     * @param string $string CamelCase string.
-     * @return string kebab-case string.
-     */
-    private static function camel_to_kebab($string)
-    {
-        // Handle consecutive uppercase letters (e.g., APIServiceProvider -> API-Service-Provider)
-        $string = preg_replace('/([A-Z]+)([A-Z][a-z])/', '$1-$2', $string);
-        // Handle normal CamelCase (e.g., ServiceProvider -> Service-Provider)
-        $string = preg_replace('/([a-z])([A-Z])/', '$1-$2', $string);
-        // Convert underscores to dashes
-        $string = str_replace('_', '-', $string);
-        return strtolower($string);
-    }
+		return 'class-';
+	}
 
-    /**
-     * Remove common suffixes from filename.
-     *
-     * @param string $filename Filename.
-     * @return string Filename without suffix.
-     */
-    private static function remove_suffix($filename)
-    {
-        $suffixes = [ '-trait', '-interface' ];
+	/**
+	 * Convert CamelCase to kebab-case.
+	 *
+	 * @param string $string CamelCase string.
+	 * @return string kebab-case string.
+	 */
+	private static function camel_to_kebab( $string ) {
+		$string = preg_replace( '/([A-Z]+)([A-Z][a-z])/', '$1-$2', $string );
+		$string = preg_replace( '/([a-z])([A-Z])/', '$1-$2', $string );
+		$string = str_replace( '_', '-', $string );
+		return strtolower( $string );
+	}
 
-        foreach ($suffixes as $suffix) {
-            if (substr($filename, -strlen($suffix)) === $suffix) {
-                return substr($filename, 0, -strlen($suffix));
-            }
-        }
+	/**
+	 * Remove common suffixes from filename.
+	 *
+	 * @param string $filename Filename.
+	 * @return string Filename without suffix.
+	 */
+	private static function remove_suffix( $filename ) {
+		$suffixes = array( '-trait', '-interface' );
 
-        return $filename;
-    }
+		foreach ( $suffixes as $suffix ) {
+			if ( substr( $filename, -strlen( $suffix ) ) === $suffix ) {
+				return substr( $filename, 0, -strlen( $suffix ) );
+			}
+		}
+
+		return $filename;
+	}
 }

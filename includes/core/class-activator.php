@@ -1,5 +1,4 @@
 <?php
-
 /**
  * Fired during plugin activation.
  *
@@ -9,7 +8,7 @@
 namespace CodeSoup\BoxNow\Core;
 
 // Exit if accessed directly.
-defined('ABSPATH') || exit;
+defined( 'ABSPATH' ) || exit;
 
 /**
  * Fired during plugin activation.
@@ -18,13 +17,15 @@ defined('ABSPATH') || exit;
  *
  * @since      1.0.0
  */
-class Activator
-{
-    /**
-     * The code that runs during plugin activation.
-     */
-    public static function activate(): void
-    {
-        // Activation logic here if needed.
-    }
+class Activator {
+
+	/**
+	 * The code that runs during plugin activation.
+	 */
+	public static function activate(): void {
+		do_action( 'csbxwoo_activate' );
+
+		// Uncomment when the plugin registers rewrite rules (custom post types, endpoints, etc.).
+		// flush_rewrite_rules();
+	}
 }

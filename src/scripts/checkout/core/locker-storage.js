@@ -66,7 +66,6 @@ export class LockerStorage {
 
 	/**
 	 * Save locker data to WooCommerce session via AJAX
-	 * @param {Object} data - Locker data object
 	 * @returns {Promise<Object>} API response
 	 */
 	async saveToSession(_data) {

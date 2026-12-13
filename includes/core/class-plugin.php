@@ -146,14 +146,19 @@ final class Plugin
     public function run(): void
     {
         if (! $this->is_compatible()) {
+            $this->get('hooker')->run();
+
             return;
         }
 
-        // Boot providers only once, on first run
+        // Boot providers only once, on first run.
         if (! $this->providers_booted) {
             $this->load_providers();
             $this->providers_booted = true;
         }
+
+        // Register i18n hooks on the Hooker before it runs.
+        $this->get('i18n');
 
         $this->get('hooker')->run();
     }
