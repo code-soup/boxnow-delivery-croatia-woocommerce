@@ -1,5 +1,4 @@
 <?php
-
 /**
  * Admin Service Provider.
  *
@@ -14,31 +13,28 @@ use CodeSoup\BoxNow\Admin\Init as AdminInit;
 /**
  * The admin service provider.
  */
-class AdminServiceProvider extends AbstractServiceProvider
-{
-    /**
-     * Register the service provider.
-     */
-    public function register(): void
-    {
-        $this->container->singleton('admin', AdminInit::class);
-    }
+class AdminServiceProvider extends AbstractServiceProvider {
 
-    /**
-     * Boot the service provider.
-     */
-    public function boot(): void
-    {
-        parent::boot();
+	/**
+	 * Register the service provider.
+	 */
+	public function register(): void {
+		$this->container->singleton( 'admin', \CodeSoup\BoxNow\Admin\Init::class );
+	}
 
-        if (is_admin() && ! wp_doing_ajax()) {
-            // Register hook to initialize after WordPress is loaded
-            add_action(
-                'init',
-                function () {
-                    $this->container->get('admin')->init();
-                },
-            );
-        }
-    }
+	/**
+	 * Boot the service provider.
+	 */
+	public function boot(): void {
+		parent::boot();
+
+		if ( is_admin() && ! wp_doing_ajax() ) {
+			$this->container->get( 'hooker' )->add_action(
+				'init',
+				function () {
+					$this->container->get( 'admin' )->init();
+				}
+			);
+		}
+	}
 }

@@ -156,7 +156,11 @@ class Container implements ContainerInterface
     {
         $id = $this->aliases[ $id ] ?? $id;
 
-        return isset($this->bindings[ $id ]) || isset($this->instances[ $id ]);
+        if (isset($this->bindings[ $id ]) || isset($this->instances[ $id ])) {
+            return true;
+        }
+
+        return class_exists($id);
     }
 
     /**

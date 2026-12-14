@@ -5,12 +5,12 @@
 
 // Embedded widget container
 .boxnow-embedded-container {
-	margin-top: 10px;
 	width: 100%;
 	height: 80vh;
+	margin-top: 10px;
+	overflow: hidden;
 	border: 1px solid #ddd;
 	border-radius: 4px;
-	overflow: hidden;
 
 	&.hidden {
 		display: none;

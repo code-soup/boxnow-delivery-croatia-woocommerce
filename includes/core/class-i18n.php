@@ -1,19 +1,16 @@
 <?php
-
 /**
  * I18n class.
  *
  * @package CodeSoup\BoxNow
  */
 
-declare(strict_types=1);
+declare( strict_types=1 );
 
 namespace CodeSoup\BoxNow\Core;
 
-use function CodeSoup\BoxNow\plugin;
-
 // Exit if accessed directly.
-defined('ABSPATH') || exit;
+defined( 'ABSPATH' ) || die;
 
 /**
  * Define the internationalization functionality.
@@ -21,36 +18,51 @@ defined('ABSPATH') || exit;
  * Loads and defines the internationalization files for this plugin
  * so that it is ready for translation.
  */
-class I18n
-{
-    /**
-     * I18n constructor.
-     */
-    public function __construct()
-    {
-        $this->register_hooks();
-    }
+class I18n {
 
-    /**
-     * Register hooks for internationalization
-     *
-     * @since 1.0.0
-     * @return void
-     */
-    private function register_hooks(): void
-    {
-        add_action('init', [ $this, 'load_plugin_textdomain' ]);
-    }
+	/**
+	 * The hooker service.
+	 *
+	 * @var Hooker
+	 */
+	private Hooker $hooker;
 
-    /**
-     * Load the plugin text domain.
-     */
-    public function load_plugin_textdomain(): void
-    {
-        load_plugin_textdomain(
-            'codesoup-woo-boxnow',
-            false,
-            plugin()->get_config('PLUGIN_BASENAME') . '/languages/',
-        );
-    }
+	/**
+	 * The main plugin instance.
+	 *
+	 * @var Plugin
+	 */
+	private Plugin $plugin;
+
+	/**
+	 * I18n constructor.
+	 *
+	 * @param Hooker $hooker The hooker service.
+	 * @param Plugin $plugin The main plugin instance.
+	 */
+	public function __construct( Hooker $hooker, Plugin $plugin ) {
+		$this->hooker  = $hooker;
+		$this->plugin  = $plugin;
+		$this->register_hooks();
+	}
+
+	/**
+	 * Register hooks for internationalization.
+	 *
+	 * @return void
+	 */
+	private function register_hooks(): void {
+		$this->hooker->add_action( 'init', $this, 'load_plugin_textdomain', 1 );
+	}
+
+	/**
+	 * Load the plugin text domain.
+	 */
+	public function load_plugin_textdomain(): void {
+		load_plugin_textdomain(
+			(string) $this->plugin->get_config( 'PLUGIN_TEXTDOMAIN', 'codesoup-woo-boxnow' ),
+			false,
+			dirname( (string) $this->plugin->get_config( 'PLUGIN_BASENAME' ) ) . '/languages/'
+		);
+	}
 }

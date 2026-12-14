@@ -10,6 +10,10 @@ namespace CodeSoup\BoxNow;
 // If this file is called directly, abort.
 defined( 'ABSPATH' ) || die;
 
+if ( ! defined( 'CSBXWOO_PLUGIN_FILE' ) ) {
+	define( 'CSBXWOO_PLUGIN_FILE', __FILE__ );
+}
+
 /**
  * Plugin Name:       BoxNow Delivery for WooCommerce by CodeSoup
  * Plugin URI:        https://github.com/code-soup/woo-box-now-delivery-croatia

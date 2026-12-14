@@ -8,7 +8,7 @@
 	flex-direction: column;
 	gap: 20px;
 
-	@media (min-width: 760px) {
+	@media (width >= 760px) {
 		flex-direction: row;
 	}
 }
@@ -42,9 +42,9 @@
 
 	.form-table {
 		width: auto;
+		overflow: hidden;
 		border: 1px solid #ddd;
 		border-radius: 4px;
-		overflow: hidden;
 
 		th,
 		td {

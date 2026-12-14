@@ -9,6 +9,7 @@ on:
         branches:
             - develop
             - cursor/**
+            - agent/**
 
 jobs:
     php:
@@ -28,6 +29,9 @@ jobs:
 
             - name: Lint PHP (parse errors)
               run: composer lint
+
+            - name: PHP_CodeSniffer
+              run: composer lint:phpcs
 
             - name: PHPUnit
               run: composer test
@@ -55,8 +59,14 @@ jobs:
             - name: Install npm dependencies
               run: npm ci
 
+            - name: Build assets
+              run: npm run build
+
             - name: ESLint
               run: npm run lint:scripts
+
+            - name: Stylelint
+              run: npm run lint:styles
 
             - name: Vitest
               run: npm run test:js

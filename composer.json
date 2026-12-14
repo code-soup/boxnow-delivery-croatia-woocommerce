@@ -5,7 +5,7 @@
 	"type": "wordpress-plugin",
 	"license": "GPL-3.0",
 	"support": {
-		"issues": "https://github.com/code-soup/wordpress-plugin-boilerplate/issues"
+		"issues": "https://github.com/code-soup/boxnow-delivery-croatia-woocommerce/issues"
 	},
 	"authors": [
 		{
@@ -28,7 +28,6 @@
 	"require": {
 		"php": ">=8.1.0",
 		"composer/installers": "^2.3.0",
-		"vlucas/phpdotenv": "^5.6",
 		"psr/container": "^2.0"
 	},
 	"require-dev": {
