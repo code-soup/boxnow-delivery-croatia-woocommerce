@@ -1,0 +1,18 @@
+includes:
+    - vendor/phpstan/phpstan/conf/bleedingEdge.neon
+
+parameters:
+    level: 5
+    paths:
+        - includes
+    bootstrapFiles:
+        - tests/phpstan-bootstrap.php
+    excludePaths:
+        - includes/admin/views/*
+    treatPhpDocTypesAsCertain: false
+    dynamicConstantNames:
+        - WP_DEBUG
+    ignoreErrors:
+        -
+            message: '#Path in require_once\(\).*wp-admin/includes/file\.php#'
+            path: includes/core/class-assets.php

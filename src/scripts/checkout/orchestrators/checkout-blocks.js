@@ -61,7 +61,7 @@ export class CheckoutBlocks {
 			// Prepare checkout data before sending
 			beforeProcessCheckoutResponse: (checkoutData) => {
 				return this.validationService.prepareBlocksCheckoutData(checkoutData);
-			}
+			},
 		});
 	}
 
@@ -229,7 +229,7 @@ export class CheckoutBlocks {
 			// Render button after delay (DOM needs to be ready)
 			setTimeout(() => {
 				this.buttonManager.render();
-			}, Timeouts.BLOCKS_RENDER_DELAY);
+			}, TimeoutConstants.BLOCKS_RENDER_DELAY);
 		});
 
 		// Patch fetch for checkout requests

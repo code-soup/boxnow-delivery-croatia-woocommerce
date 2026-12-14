@@ -50,7 +50,7 @@ export class ValidationService {
 
 			// Scroll to notice
 			jQuery('html, body').animate({
-				scrollTop: jQuery('.woocommerce-notices-wrapper').first().offset().top - 100
+				scrollTop: jQuery('.woocommerce-notices-wrapper').first().offset().top - 100,
 			}, 500);
 		} else {
 			// Fallback to alert if WooCommerce notices not available

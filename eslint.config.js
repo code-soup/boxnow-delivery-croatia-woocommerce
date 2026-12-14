@@ -25,11 +25,19 @@ export default [
 				...globals.jquery,
 				wp: "readonly",
 				google: "readonly",
+				// Injected by wp_localize_script in PHP.
+				boxNowDeliverySettings: "readonly",
+				myAjax: "readonly",
 			},
 		},
 		rules: {
 			// Customize your rules here
-			"no-unused-vars": "warn",
+			"no-unused-vars": [
+				"warn",
+				{
+					argsIgnorePattern: "^_",
+				},
+			],
 			"no-console": "off",
 			"comma-dangle": [
 				"error",

@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Fired during plugin uninstall.
  *
@@ -8,7 +9,7 @@
 namespace CodeSoup\BoxNow\Core;
 
 // Exit if accessed directly.
-defined( 'ABSPATH' ) || exit;
+defined('ABSPATH') || exit;
 
 /**
  * Fired during plugin deinstallation.
@@ -17,12 +18,13 @@ defined( 'ABSPATH' ) || exit;
  *
  * @since      2.0.2
  */
-class Uninstaller {
-
-	/**
-	 * The code that runs during plugin deinstallation.
-	 */
-	public static function run(): void {
-		// Do something on uninstall.
-	}
+class Uninstaller
+{
+    /**
+     * The code that runs during plugin deinstallation.
+     */
+    public static function run(): void
+    {
+        // Do something on uninstall.
+    }
 }

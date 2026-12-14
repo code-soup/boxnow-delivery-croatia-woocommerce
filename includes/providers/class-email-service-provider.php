@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Email Service Provider
  *
@@ -13,22 +14,24 @@ use CodeSoup\BoxNow\Services\Email\Email_Handler;
 /**
  * The email service provider.
  */
-class EmailServiceProvider extends AbstractServiceProvider {
+class EmailServiceProvider extends AbstractServiceProvider
+{
+    /**
+     * Register the service provider.
+     */
+    public function register(): void
+    {
+        $this->singleton('email_handler', Email_Handler::class);
+    }
 
-	/**
-	 * Register the service provider.
-	 */
-	public function register(): void {
-		$this->singleton( 'email_handler', Email_Handler::class );
-	}
+    /**
+     * Boot the service provider.
+     */
+    public function boot(): void
+    {
+        parent::boot();
 
-	/**
-	 * Boot the service provider.
-	 */
-	public function boot(): void {
-		parent::boot();
-
-		// Initialize email handler
-		$this->container->get( 'email_handler' )->init();
-	}
+        // Initialize email handler
+        $this->container->get('email_handler')->init();
+    }
 }

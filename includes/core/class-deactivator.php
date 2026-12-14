@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Fired during plugin deactivation.
  *
@@ -10,19 +11,20 @@ namespace CodeSoup\BoxNow\Core;
 /**
  * If this file is called directly, abort.
  */
-defined( 'ABSPATH' ) || die;
+defined('ABSPATH') || die;
 
 /**
  * Deactivator class.
  */
-class Deactivator {
-
-	/**
-	 * Deactivate the plugin.
-	 */
-	public static function deactivate(): void {
-		// Flush rewrite rules if needed.
-		// Only uncomment if plugin registered custom post types or rewrite rules:
-		// flush_rewrite_rules();
-	}
+class Deactivator
+{
+    /**
+     * Deactivate the plugin.
+     */
+    public static function deactivate(): void
+    {
+        // Flush rewrite rules if needed.
+        // Only uncomment if plugin registered custom post types or rewrite rules:
+        // flush_rewrite_rules();
+    }
 }

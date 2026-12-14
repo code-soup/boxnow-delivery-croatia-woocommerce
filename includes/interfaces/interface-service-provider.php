@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Service Provider Interface.
  *
@@ -12,22 +13,22 @@ use CodeSoup\BoxNow\Core\Container;
 /**
  * If this file is called directly, abort.
  */
-defined( 'ABSPATH' ) || die;
+defined('ABSPATH') || die;
 
 /**
  * The ServiceProviderInterface interface.
  */
-interface ServiceProviderInterface {
+interface ServiceProviderInterface
+{
+    /**
+     * Register the service provider.
+     */
+    public function register(): void;
 
-	/**
-	 * Register the service provider.
-	 */
-	public function register(): void;
-
-	/**
-	 * Get the container.
-	 *
-	 * @return Container
-	 */
-	public function get_container(): Container;
+    /**
+     * Get the container.
+     *
+     * @return Container
+     */
+    public function get_container(): Container;
 }
